@@ -22,7 +22,7 @@ class Shop(State):
         }
 
     def prepare_sprites(self):
-        common.SPRITE_MANAGER.add_sprites(StateID.SHOP, "assets/layouts/shop.json")
+        common.SPRITE_MANAGER.add_sprites_path(StateID.SHOP, "assets/layouts/shop.json")
         self.buttons: ButtonGroup
 
         self.modal = TextModal(pos=(0, 0))
@@ -62,8 +62,8 @@ class Shop(State):
         ]
 
     def logic(self):
-        self.buttons.move_cursor_ip(common.INPUT_MANAGER.get_key_jp(InputStuff.ACTION_RIGHT) - common.INPUT_MANAGER.get_key_jp(InputStuff.ACTION_LEFT))
-        self.buttons.move_cursor_ip(5 * (common.INPUT_MANAGER.get_key_jp(InputStuff.ACTION_DOWN)))
+        self.buttons.move_cursor_ip(common.INPUT_MANAGER.get_input(InputStuff.ACTION_RIGHT) - common.INPUT_MANAGER.get_input(InputStuff.ACTION_LEFT))
+        self.buttons.move_cursor_ip(5 * (common.INPUT_MANAGER.get_input(InputStuff.ACTION_DOWN)))
 
         for sprite in self.buttons:
             sprite.is_hovered = self.buttons.get_button_at_cursor() == sprite
@@ -71,8 +71,8 @@ class Shop(State):
             if not sprite.is_hovered and sprite.total_clicks != 0:
                 sprite.set_clicks(0)
 
-        if common.INPUT_MANAGER.get_key_jp(InputStuff.ACTION_CONFIRM):
+        if common.INPUT_MANAGER.get_input(InputStuff.ACTION_CONFIRM):
             self.buttons.click_button_at_cursor()
 
-        if common.INPUT_MANAGER.get_key_jp(InputStuff.ACTION_CANCEL):
+        if common.INPUT_MANAGER.get_input(InputStuff.ACTION_CANCEL):
             raise StateSwitch(StateID.LOBBY, self.shared_state_data)

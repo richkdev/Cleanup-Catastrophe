@@ -80,7 +80,6 @@ class Catastrophe(State):
         self.sprites.add(
             self.background,
             self.trashSprites,
-            # self.collidables, # only show for debug purposes i guess
             self.textDisplay,
             self.progress,
             self.rod
@@ -125,14 +124,14 @@ class Catastrophe(State):
 
         match self.rod.is_fishing:
             case False:
-                if common.INPUT_MANAGER.get_key(InputStuff.ACTION_LEFT) and self.rod.rect.left >= common.X_BORDER:
+                if common.INPUT_MANAGER.get_input(InputStuff.ACTION_LEFT) and self.rod.rect.left >= common.X_BORDER:
                     self.rod.velocity.x = -50
-                elif common.INPUT_MANAGER.get_key(InputStuff.ACTION_RIGHT) and self.rod.rect.right <= common.SCREEN_WIDTH:
+                elif common.INPUT_MANAGER.get_input(InputStuff.ACTION_RIGHT) and self.rod.rect.right <= common.SCREEN_WIDTH:
                     self.rod.velocity.x = +50
                 else:
                     self.rod.velocity.x = 0
 
-                if common.INPUT_MANAGER.get_key_jp(InputStuff.ACTION_DOWN):
+                if common.INPUT_MANAGER.get_input(InputStuff.ACTION_DOWN):
                     self.rod.move_to((self.rod.pos.x, self.rod.old_pos.y))
                     print("fishing!")
                     self.rod.is_fishing = True
@@ -177,6 +176,6 @@ class Catastrophe(State):
             1
         )
 
-        if common.INPUT_MANAGER.get_key_jp(InputStuff.ACTION_CANCEL):
+        if common.INPUT_MANAGER.get_input(InputStuff.ACTION_CANCEL):
             self.rod.kill()
             raise StateSwitch(StateID.LOBBY, self.shared_state_data)

@@ -53,5 +53,5 @@ class Splash(State):
         common.SOUND_MANAGER.bgm.play("cleanup-time", -1)
 
     def logic(self):
-        if common.INPUT_MANAGER.get_key_jp(InputStuff.ACTION_CONFIRM):
+        if common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_CONFIRM):
             raise StateSwitch(StateID.LOBBY)

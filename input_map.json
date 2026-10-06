@@ -1,26 +1,32 @@
 {
     "action_confirm": [
-        "K_RETURN",
-        "K_SPACE"
+        "return",
+        "space",
+        "JOYSTICK_BUTTON_0"
     ],
     "action_cancel": [
-        "K_ESCAPE",
-        "K_BACKSPACE"
+        "escape",
+        "backspace",
+        "JOYSTICK_BUTTON_2"
     ],
     "action_left": [
-        "K_LEFT",
-        "K_a"
+        "left",
+        "a",
+        "JOYSTICK_BUTTON_13"
     ],
     "action_right": [
-        "K_RIGHT",
-        "K_d"
+        "right",
+        "d",
+        "JOYSTICK_BUTTON_14"
     ],
     "action_up": [
-        "K_UP",
-        "K_w"
+        "up",
+        "w",
+        "JOYSTICK_BUTTON_11"
     ],
     "action_down": [
-        "K_DOWN",
-        "K_s"
+        "down",
+        "s",
+        "JOYSTICK_BUTTON_12"
     ]
 }

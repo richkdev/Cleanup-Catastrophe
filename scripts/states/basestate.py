@@ -9,11 +9,11 @@ from scripts import common, utils
 from scripts.sprites.basesprite import RGroup
 
 @enum.unique
-class StateID(enum.IntEnum):
+class StateID(enum.StrEnum):
     """
     State identifier.
     """
-    SPLASH = 0
+    SPLASH = enum.auto()
     LOBBY = enum.auto()
     CATASTROPHE = enum.auto()
     SHOP = enum.auto()

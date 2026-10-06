@@ -4,3 +4,4 @@ zengl>=2.7.1
 pypresence>=4.3.0
 pyinstaller>=6.12.0
 pygbag>=0.9.3
+pytmx>=3.32

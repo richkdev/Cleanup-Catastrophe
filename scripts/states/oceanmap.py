@@ -48,19 +48,19 @@ class OceanMap(State):
         rel = common.INPUT_MANAGER.get_mouse_rel()
         if not rel:
             self.cursor.move_ip((
-                (common.INPUT_MANAGER.get_key(InputStuff.ACTION_RIGHT) - common.INPUT_MANAGER.get_key(InputStuff.ACTION_LEFT)) * 1,
-                (common.INPUT_MANAGER.get_key(InputStuff.ACTION_DOWN) - common.INPUT_MANAGER.get_key(InputStuff.ACTION_UP)) * 1,
+                (common.INPUT_MANAGER.get_input(InputStuff.ACTION_RIGHT) - common.INPUT_MANAGER.get_input(InputStuff.ACTION_LEFT)) * 1,
+                (common.INPUT_MANAGER.get_input(InputStuff.ACTION_DOWN) - common.INPUT_MANAGER.get_input(InputStuff.ACTION_UP)) * 1,
             ))
         else:
             self.cursor.move_ip(rel/2)
 
         pygame.mouse.set_pos(self.cursor.pos)
 
-        if common.INPUT_MANAGER.get_key_jp(InputStuff.ACTION_CONFIRM):
+        if common.INPUT_MANAGER.get_input(InputStuff.ACTION_CONFIRM):
             self.shared_state_data.update(
                 {"seed": hash(self.surf.get_at(self.cursor.pos).hex)}
             )
             raise StateSwitch(StateID.CATASTROPHE, self.shared_state_data)
 
-        if common.INPUT_MANAGER.get_key_jp(InputStuff.ACTION_CANCEL):
+        if common.INPUT_MANAGER.get_input(InputStuff.ACTION_CANCEL):
             raise StateSwitch(StateID.LOBBY, self.shared_state_data)

@@ -231,5 +231,7 @@ dist/
 savefiles/
 logs/
 *.log
+*.tiled-project
+*.tiled-session
 
 tmp/

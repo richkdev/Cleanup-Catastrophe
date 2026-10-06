@@ -11,12 +11,12 @@ from scripts.sprites.trash import Trash
 
 class WorldObject(RSprite):
     """
-    Sprite class for interactable and/or collidable objects
+    Sprite class for interactable and/or collideable objects
     """
 
-    def set_worldobj(self, desc: str = "lipsum", interactable: bool = False, collidable: bool = False):
+    def set_worldobj(self, desc: str = "lipsum", interactable: bool = False, collideable: bool = False):
         self.interactable = interactable
-        self.collidable = collidable
+        self.collideable = collideable
         self.desc = desc
 
 
@@ -38,7 +38,7 @@ class Player(RSprite):
         self.is_colliding: bool = False
         self.is_grounded: bool = False
 
-    def set_collidables(self, collideables: RGroup[WorldObject]):
+    def set_collideables(self, collideables: RGroup[WorldObject]):
         self.collideables = collideables
 
     def animate(self):
@@ -55,15 +55,15 @@ class Player(RSprite):
             self.is_grounded = False
             self.velocity.y = -self.jump_strength
 
-    def collision(self, tiles: RGroup[WorldObject]) -> bool:
+    def collision(self) -> bool:
         # slightly modded ver of https://github.com/sloukit/pydew-valley-uzh/blob/main/src/sprites/entities/entity.py#L170
 
         colliding_rect = None
 
-        for tile in tiles:
-            if isinstance(tile, WorldObject) and tile.collidable and tile.rect.colliderect(self.rect):
-                colliding_rect = tile.rect
-                distances_rect = tile.rect
+        for obj in self.collideables:
+            if isinstance(obj, WorldObject) and obj.collideable and obj.rect.colliderect(self.rect) and self != obj:
+                colliding_rect = obj.rect
+                distances_rect = obj.rect
 
                 distances = (
                     abs(self.rect.right - distances_rect.left),
@@ -81,21 +81,17 @@ class Player(RSprite):
 
                 if shortest_distance == distances[2]:
                     self.rect.bottom = colliding_rect.top
-                    self.grounded = True
-                else:
-                    self.grounded = False
+                    self.is_grounded = True
 
                 if shortest_distance == distances[3]:
                     self.rect.top = colliding_rect.bottom
-
-                self.is_grounded = shortest_distance == distances[2]
 
                 self.pos.x, self.pos.y = self.rect.x, self.rect.y
 
         return bool(colliding_rect)
 
     def move(self):
-        self.is_colliding = self.collision(self.collideables)
+        self.is_colliding = self.collision()
         self.velocity.y += self.acceleration.y if not self.is_grounded else -self.velocity.y
 
 
@@ -133,28 +129,3 @@ class MenuLogo(RSprite):
         super().move()
 
         self.velocity.y = numpy.cos(pygame.time.get_ticks() / 100) * 25
-
-
-class BackgroundLayer(RSprite):
-    def __init__(
-        self,
-        static_image_path: pygame.typing._PathLike | None = utils.newPath("assets/img/bg/sky.png"),
-        sheet_path: pygame.typing._PathLike | None = None,
-        size: pygame.typing.IntPoint = (1, 1),
-        pos: pygame.typing.Point = (0, 0),
-        *groups
-    ):
-        super().__init__(static_image_path, None, (common.SCREEN_WIDTH, common.SCREEN_HEIGHT), pos, *groups)
-
-        self.old_image = utils.multiply_image(self.old_image, self.old_image.size, self.size)
-        self.set_image_surf(self.old_image)
-
-        self.callibrate()
-
-        self.size = self.image.size
-
-
-class ParallaxBackground(RGroup[BackgroundLayer]):
-    def move_parallax(self, pos_ip: pygame.typing.Point, offset: float):
-        for obj in self.sprites():
-            obj.move_ip((pos_ip[0]/-(obj.layer+1+offset), pos_ip[1]/-(obj.layer+1+offset)))

@@ -2,7 +2,8 @@
 # dependencies = [
 #  "pygame-ce",
 #  "zengl",
-#  "numpy"
+#  "numpy",
+#  "pytmx"
 # ]
 # ///
 

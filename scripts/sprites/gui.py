@@ -228,7 +228,7 @@ class TextInput(Text):
     Sprite class for editing text.
     """
 
-    focused_text: TextInput | None = None
+    focused_text: "TextInput | None" = None
     can_input: bool = False
     confirmed: bool = False
 
