@@ -94,7 +94,9 @@ class Lobby(State):
         elif common.INPUT_MANAGER.get_input(InputStuff.ACTION_RIGHT):
             self.map_vel.x += self.player.acceleration.x if abs(self.map_vel.x) < self.player.max_velocity.x else 0
         else:
-            self.map_vel.x = 0
+            if self.map_vel.x != 0:
+                dir = int(self.map_vel.x/abs(self.map_vel.x))
+                self.map_vel.x -= dir * self.player.acceleration.x
 
         if common.INPUT_MANAGER.get_input(InputStuff.ACTION_UP):
             self.player.jump()
@@ -102,10 +104,11 @@ class Lobby(State):
         # crude cam implementation, will change later
         self.map_vel.y = pygame.math.lerp(self.map_vel.y, self.player.velocity.y, 0.5)
 
+        self.map_group.move_parallax(-self.map_vel*self.dt)
+
         if self.player.collision():
             self.player.move_ip((self.player.old_pos.x - self.player.pos.x, 0))
-        else:
-            self.map_group.move_parallax(-self.map_vel*self.dt)
+            self.map_group.move_parallax(self.map_vel*self.dt)
 
         collided_sprite = pygame.sprite.spritecollideany(self.player, self.interactables, None)
 

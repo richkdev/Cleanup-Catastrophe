@@ -25,6 +25,9 @@ class Shop(State):
         common.SPRITE_MANAGER.add_sprites_path(StateID.SHOP, "assets/layouts/shop.json")
         self.buttons: ButtonGroup
 
+        self.text_title = Text()
+        self.text_title.set_text("press enter once to check the item desc\npress enter twice to buy the item", color=colors.WHITE)
+
         self.modal = TextModal(pos=(0, 0))
 
     def show_shop_item_desc(self, name: str, desc: str):
@@ -50,7 +53,9 @@ class Shop(State):
                         # TODO: make it so that it doesnt replace the current item's stats n stuff
             )
 
-        self.sprites.add(self.buttons, self.modal)
+        self.show_shop_item_desc("", "")
+
+        self.sprites.add(self.text_title, self.buttons, self.modal)
 
     def load_assets(self):
         common.SOUND_MANAGER.bgm.play("straight-fundamentals", loop=-1)
@@ -62,8 +67,8 @@ class Shop(State):
         ]
 
     def logic(self):
-        self.buttons.move_cursor_ip(common.INPUT_MANAGER.get_input(InputStuff.ACTION_RIGHT) - common.INPUT_MANAGER.get_input(InputStuff.ACTION_LEFT))
-        self.buttons.move_cursor_ip(5 * (common.INPUT_MANAGER.get_input(InputStuff.ACTION_DOWN)))
+        self.buttons.move_cursor_ip(common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_RIGHT) - common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_LEFT))
+        self.buttons.move_cursor_ip(5 * (common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_DOWN) - common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_UP)))
 
         for sprite in self.buttons:
             sprite.is_hovered = self.buttons.get_button_at_cursor() == sprite
@@ -71,8 +76,8 @@ class Shop(State):
             if not sprite.is_hovered and sprite.total_clicks != 0:
                 sprite.set_clicks(0)
 
-        if common.INPUT_MANAGER.get_input(InputStuff.ACTION_CONFIRM):
+        if common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_CONFIRM):
             self.buttons.click_button_at_cursor()
 
-        if common.INPUT_MANAGER.get_input(InputStuff.ACTION_CANCEL):
+        if common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_CANCEL):
             raise StateSwitch(StateID.LOBBY, self.shared_state_data)

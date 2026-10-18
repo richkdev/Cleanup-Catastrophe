@@ -126,7 +126,7 @@ class Game:
 
         await self.current_state.load(self.screen, self.draw_screen, self.sprites, shared_state_data)
 
-        print(f"Switched to {type(self.current_state).__name__} state, list of states accessed: {self.states_accessed}")
+        print(f"Switched to {type(self.current_state).__name__} state")
 
         # temporarily disabled until i figure out how to make it run alongside the main game and non-blocking
         # for state in self.current_state.next_states:

@@ -177,4 +177,4 @@ class SpriteManager(BaseManager):
         sprite_list = list(self.sprites.keys())
         for state_id in sprite_list:
             self.sprites[state_id].empty()
-            del self.sprites
+            del self.sprites[state_id]

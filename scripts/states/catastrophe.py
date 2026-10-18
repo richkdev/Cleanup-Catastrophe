@@ -32,7 +32,7 @@ class Catastrophe(State):
     def prepare_sprites(self):
         self.score = 0
 
-        self.background = BackgroundLayer(static_image_path=utils.newPath("assets/img/bg/waters.png"))
+        self.background = RSprite(static_image_path=utils.newPath("assets/img/bg/waters.png"))
 
         self.rod = Rod(pos=(common.SCREEN_WIDTH/2, common.Y_BORDER))
 
@@ -77,6 +77,8 @@ class Catastrophe(State):
         self.seed: float = float(self.shared_state_data.get('seed', common.RNG.uniform()) % 1)
         self.game_start_time = pygame.time.get_ticks()
 
+        self.rod.durability = int(self.shared_state_data.get('rod.durability', self.rod.durability))
+
         self.sprites.add(
             self.background,
             self.trashSprites,
@@ -101,7 +103,9 @@ class Catastrophe(State):
             progress=(self.score / self.minimum_score * 100)
         )
 
-        self.textDisplay.set_text(f"{round((pygame.time.get_ticks() - self.game_start_time)/1000)}, {self.score}")
+        self.time = int((pygame.time.get_ticks() - self.game_start_time)/1000)
+
+        self.textDisplay.set_text(f"{self.time}, {self.score}")
 
         if not any(not t.is_explosive for t in self.trashSprites) or self.score < 0:
             for i in self.trashSprites:
@@ -135,39 +139,38 @@ class Catastrophe(State):
                     self.rod.move_to((self.rod.pos.x, self.rod.old_pos.y))
                     print("fishing!")
                     self.rod.is_fishing = True
+                    self.rod.durability -= 1
                     self.rod.velocity.y = 50
-                    self.sprites.add(self.rod)
                     self._persistent_sfx_id = common.SOUND_MANAGER.sfx.play("reelin", loop=-1, max_time=4000)
-
-                elif self.sprites.has(self.rod):
-                    self.sprites.remove(self.rod)
 
             case True:
                 self.rod.velocity.x = 0
 
-                for collided in pygame.sprite.spritecollide(self.rod, self.trashSprites, True, pygame.sprite.collide_rect):
-                    if isinstance(collided, Trash):
-                        self.rod.durability -= 1
-                        common.SOUND_MANAGER.sfx.stop_sfx(self._persistent_sfx_id)
-                        match collided.is_explosive:
-                            case True:
-                                self.score -= int(self.score*0.05)
-                                common.SOUND_MANAGER.sfx.play("explode")
-                            case False:
-                                self.score += 1
-                                common.SOUND_MANAGER.sfx.play("ding")
-                        print(f"Session score: {self.score}, durability: {self.rod.durability}")
-                        collided.kill()
-                        del collided
+                if not (self.rod.velocity.y <= 0):
+                    for collided in pygame.sprite.spritecollide(self.rod, self.trashSprites, False, pygame.sprite.collide_rect):
+                        if isinstance(collided, Trash):
+                            common.SOUND_MANAGER.sfx.stop_sfx(self._persistent_sfx_id)
+                            match collided.is_explosive:
+                                case True:
+                                    self.score -= round(self.score*0.05, -1)
+                                    common.SOUND_MANAGER.sfx.play("explode")
+                                case False:
+                                    self.score += 1
+                                    common.SOUND_MANAGER.sfx.play("ding")
+                            print(f"Session score: {self.score}, durability: {self.rod.durability}")
+                            collided.kill()
+                            del collided
+                            self.rod.velocity.y = -self.rod.max_velocity.y
+
+                    if self.rod.pos.y >= common.SCREEN_HEIGHT:
+                        self.rod.velocity.y = -self.rod.max_velocity.y
+                        common.SOUND_MANAGER.sfx.play("noTrash")
+
+                else:
+                    if round(self.rod.pos.y, -1) == round(self.rod.old_pos.y, -1):
                         self.rod.is_fishing = False
                         self.rod.velocity.y = 0
                         self.rod.move_to((self.rod.pos.x, self.rod.old_pos.y))
-
-                if self.rod.rect.centery >= common.SCREEN_HEIGHT:
-                    self.rod.is_fishing = False
-                    self.rod.velocity.y = 0
-                    self.rod.move_to((self.rod.pos.x, self.rod.old_pos.y))
-                    common.SOUND_MANAGER.sfx.play("noTrash")
 
         pygame.draw.line(
             self.draw_screen, colors.DARKRED,
@@ -176,6 +179,6 @@ class Catastrophe(State):
             1
         )
 
-        if common.INPUT_MANAGER.get_input(InputStuff.ACTION_CANCEL):
+        if common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_CANCEL) or self.time >= 60:
             self.rod.kill()
             raise StateSwitch(StateID.LOBBY, self.shared_state_data)

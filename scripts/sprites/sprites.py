@@ -108,6 +108,7 @@ class Rod(RSprite):
 
         self.is_fishing: bool = False
         self.durability: int = 20
+        self.max_velocity.x, self.max_velocity.y = 50, 75
 
 
 class MenuLogo(RSprite):

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="left-down" width="80" height="28" tilewidth="4" tileheight="8" infinite="0" parallaxoriginx="1" parallaxoriginy="1" nextlayerid="15" nextobjectid="8">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="left-down" width="80" height="28" tilewidth="4" tileheight="8" infinite="0" parallaxoriginx="1" parallaxoriginy="1" nextlayerid="15" nextobjectid="8">
  <tileset firstgid="1" source="grass.tsx"/>
  <tileset firstgid="5" source="sand.tsx"/>
  <tileset firstgid="15" source="tree.tsx"/>
@@ -115,7 +115,7 @@
    <object id="3" type="Interactable" x="264" y="128" width="32" height="16">
     <properties>
      <property name="play_sound" value="getTrash"/>
-     <property name="state_id" value="Catastrophe"/>
+     <property name="state_id" value="OceanMap"/>
     </properties>
    </object>
    <object id="5" type="Interactable" x="12" y="112" width="48" height="40">
