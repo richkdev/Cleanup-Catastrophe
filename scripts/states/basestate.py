@@ -66,7 +66,7 @@ class State:
 
             for asset_raw in self.assets_raw:
                 asset = utils.newPath(asset_raw)
-                self.prepare_asset(asset)
+                await self.prepare_asset(asset)
 
             for path in self.sounds_raw.values():
                 asset = utils.newPath(path)
@@ -74,11 +74,10 @@ class State:
                 if "sfx" in path:
                     self.assets.append(asset)
                     common.ASSET_MANAGER.add_asset(asset)
-                    common.ASSET_MANAGER.update()
 
-            for asset in self.assets:
+            for path in self.assets:
                 common.ASSET_DICT.update(
-                    {asset: await common.ASSET_MANAGER.get_asset(asset).get_data()}
+                    {path: await common.ASSET_MANAGER.get_asset(path)}
                 )
 
             self.prepare_sprites()
@@ -87,15 +86,18 @@ class State:
 
             print(f"Prepared {type(self).__name__} state")
 
-    def prepare_asset(self, path: pathlib.Path):
+    async def prepare_asset(self, path: pathlib.Path):
         if path.is_file():
             common.ASSET_MANAGER.add_asset(path)
-            common.ASSET_MANAGER.update()
-        else:
+        elif path.is_dir():
             files = path.iterdir()
             for file in files:
                 self.assets.append(file)
-                self.prepare_asset(file)
+                await self.prepare_asset(file)
+        else:
+            # file is possibly a URL
+            temp = await utils.fetch(path)
+            common.ASSET_MANAGER.add_asset(temp)
 
     def prepare_assets(self) -> None:
         raise NotImplementedError

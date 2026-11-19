@@ -17,6 +17,7 @@ class Splash(State):
     def prepare_assets(self):
         self.assets_raw = [
             "assets/img/ui/logo.png",
+            common.SOURCE_VERSION_PATH
         ]
 
         self.sounds_raw = {
@@ -50,6 +51,8 @@ class Splash(State):
         ]
 
     def load_assets(self):
+        common.SOURCE_VERSION = str(common.ASSET_DICT.get(common.SOURCE_VERSION_PATH))
+
         common.SOUND_MANAGER.bgm.play("cleanup-time", -1)
 
     def logic(self):

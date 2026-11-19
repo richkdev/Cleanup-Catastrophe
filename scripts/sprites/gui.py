@@ -65,7 +65,7 @@ class Text(GUISprite):
         self.bg_color = bg_color
         self.wrap_length = wrap_length
 
-        self.font.set_linesize(linesize)
+        # self.font.set_linesize(linesize) # NOTE: disabled for pygbag compat
         self.font.align = align
 
         image = self.font.render(self.text, self.antialiased, self.color, self.bg_color, self.wrap_length).convert_alpha()
@@ -177,8 +177,8 @@ class Statistic(GUIGroup[Text | GUISprite]):
     """
 
     def __init__(self, *sprites, pos: pygame.typing.Point | None = None):
-        self.icon_sprite = GUISprite()
-        self.text_sprite = Text()
+        self.icon_sprite = GUISprite(pos=pos if pos != None else ())
+        self.text_sprite = Text(pos=pos if pos != None else ())
         self.text_sprite.set_text()
 
         super().__init__(self.icon_sprite, self.text_sprite, pos=pos)
@@ -249,5 +249,5 @@ class TextInput(Text):
         self.set_input_mode(False) # any will do
 
     @classmethod
-    def set_focused(cls, obj: TextInput | None):
+    def set_focused(cls, obj: "TextInput | None"):
         cls.focused_text = obj

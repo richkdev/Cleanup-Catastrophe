@@ -2,6 +2,7 @@ import pygame
 import os
 import sys
 import pathlib
+import typing
 import numpy
 
 from json import loads
@@ -12,11 +13,14 @@ from scripts.utils import newPath
 IS_RUNNING: bool = True
 
 VERSION = open(newPath("VERSION"), "r").read()
-SETTINGS: dict = loads(open(newPath("settings.json")).read())
+
+SOURCE_VERSION_PATH = "https://raw.githubusercontent.com/richkdev/Cleanup-Catastrophe/refs/heads/main/VERSION"
+SOURCE_VERSION = "NOT FETCHED YET"
+
+SETTINGS: dict[str, typing.Any] = loads(open(newPath("settings.json")).read())
 
 IS_WEB: bool = sys.platform in ('emscripten', 'wasi')  # detect if wasm/emscripten context
 IS_PYGBAG: bool = bool(int(os.getenv('PYGBAG', default=0)))
-IS_PYODIDE: bool = "pyodide" in sys.modules
 IS_DISCORD_ALLOWED = not IS_WEB and not IS_PYGBAG
 
 SCREEN_WIDTH = 320
@@ -31,7 +35,7 @@ WINDOW_SIZE: tuple[int, int] = SCREEN_SIZE
 X_BORDER = 8
 Y_BORDER = 8
 
-FLAG_OPENGL: bool = SETTINGS['opengl'] and bool(pygame.OPENGL) and not IS_WEB
+FLAG_OPENGL: bool = SETTINGS['opengl'] and not IS_WEB
 FLAG_DEBUG: bool = SETTINGS['debug']
 
 FPS: float = SETTINGS['maxFPS']
@@ -40,15 +44,18 @@ MAX_DT: float = 1
 
 VOLUME: float = SETTINGS['volume'] / 100
 
-retroMode: bool = SETTINGS['retroMode']
-fragShader_path  = newPath(f"assets/shaders/fragment_shaders/{'crt' if retroMode else 'normal'}.glsl")
-vertShader_path = newPath(f"assets/shaders/vertex_shaders/{'crt' if retroMode else 'normal'}.glsl")
+RETROMODE: bool = SETTINGS['retroMode']
+FRAG_SHADER_PATH  = newPath(f"assets/shaders/fragment_shaders/{'crt' if RETROMODE else 'normal'}.glsl")
+VERT_SHADER_PATH = newPath(f"assets/shaders/vertex_shaders/{'crt' if RETROMODE else 'normal'}.glsl")
 
-saveFiles_path = newPath(SETTINGS['savefiles'])
+TEMPLATE_SAVEFILE_PATH = newPath("assets/savefile_template.json")
+SAVEFILE_PATH = newPath(SETTINGS['savefile'])
+
+TEMPLATE_INPUT_MAP_PATH = newPath("assets/input_map_template.json")
 INPUT_MAP_PATH = newPath(SETTINGS['input_map'])
 
-startGame_time = str(datetime.now().replace(microsecond=0)).replace(":", "-")
-logDirectory = newPath(SETTINGS['logs'])
+START_GAME_TIME = str(datetime.now().replace(microsecond=0)).replace(":", "-")
+LOG_DIRECTORY = newPath(SETTINGS['logs'])
 
 CLOCK = pygame.time.Clock()
 
@@ -63,7 +70,7 @@ BIG_FONT = pygame.Font(BIG_FONT_PATH, 16)
 SMALL_FONT = pygame.Font(SMALL_FONT_PATH, 16)
 
 GRAVITY: float = 2.5
-FRICTION: float = 0.01
+FRICTION: float = 1.5
 
 GROUND_HEIGHT: float = SCREEN_HEIGHT*0.65
 WATER_HEIGHT: float = SCREEN_HEIGHT*0.35
@@ -75,14 +82,27 @@ TEMPLATE_IMAGE_SURF = pygame.image.load(TEMPLATE_IMAGE_PATH)
 
 TEMPLATE_JSON_PATH = newPath("assets/img/sprites/template.json")
 
+TEMPLATE_SAVEFILE: dict[str, typing.Any] = dict(loads(open(TEMPLATE_SAVEFILE_PATH).read()))
+TEMPLATE_INPUT_MAP: dict[str, list[str]] = dict(loads(open(TEMPLATE_INPUT_MAP_PATH).read()))
+
+SAVEFILE: dict[str, typing.Any]
+
+if not SAVEFILE_PATH.exists():
+    os.makedirs(SAVEFILE_PATH.parent, exist_ok=True)
+    with open(SAVEFILE_PATH, "w") as f:
+        f.write(str(TEMPLATE_SAVEFILE).replace('\'', '\"'))
+
+SAVEFILE = loads(open(SAVEFILE_PATH).read())
+
 ##########################
 
-RNG: numpy.random.Generator = numpy.random.default_rng()
+RNG: numpy.random.Generator = numpy.random.default_rng(SAVEFILE.get('seed'))
 
 from scripts.managers.asset import AssetManager, Asset
 ASSET_MANAGER: AssetManager
 ASSET_DICT: dict[str | pathlib.Path, Asset] = {
     TEMPLATE_IMAGE_PATH: TEMPLATE_IMAGE_SURF,
+    TEMPLATE_INPUT_MAP_PATH: TEMPLATE_INPUT_MAP,
     BIG_FONT_PATH: BIG_FONT,
     SMALL_FONT_PATH: SMALL_FONT,
 }

@@ -1,8 +1,9 @@
 import pygame
 import asyncio
-import typing
 import pathlib
 import json
+import dataclasses
+import heapq
 
 from scripts.managers.basemanager import LoopManager
 
@@ -25,27 +26,25 @@ async def lazyload_text(path: pathlib.Path) -> str:
 
 Asset = pygame.typing.FileLike | pygame.Surface | pygame.Sound | pygame.Font | list | dict
 
+IMAGE_EXTENSIONS = ('bmp', 'gif', 'jpeg', 'jpg', 'lbm', 'png', 'pcx', 'pnm', 'pbm', 'pgm', 'ppm', 'qoi', 'tga', 'tiff', 'webp', 'xpm', 'xcf')
+SOUND_EXTENSIONS = ('wav', 'mp3', 'ogg', 'flac', 'opus', 'wv', 'mod', 'midi')
+FONT_EXTENSIONS = ('ttf')
+JSON_EXTENSIONS = ('json')
+
+@dataclasses.dataclass(repr=True, eq=True, order=True)
 class LazyAsset:
-    IMAGE_EXTENSIONS = ('bmp', 'gif', 'jpeg', 'jpg', 'lbm', 'png', 'pcx', 'pnm', 'pbm', 'pgm', 'ppm', 'qoi', 'tga', 'tiff', 'webp', 'xpm', 'xcf')
-    SOUND_EXTENSIONS = ('wav', 'mp3', 'ogg', 'flac', 'opus', 'wv', 'mod', 'midi')
-    FONT_EXTENSIONS = ('ttf')
-    JSON_EXTENSIONS = ('json')
+    loop: asyncio.AbstractEventLoop
+    path: pathlib.Path
 
-    def __init__(self, loop: asyncio.AbstractEventLoop, path: pathlib.Path) -> None:
-        self.loop = loop
-        self.path = path
-        self.task: asyncio.Task[Asset]
-        self.data: Asset
-
-        func: typing.Callable[[pathlib.Path], typing.Awaitable[Asset]]
+    def __post_init__(self):
         if self.path.exists() and self.path.is_file():
-            if any(ex in self.path.suffix for ex in self.IMAGE_EXTENSIONS):
+            if any(ex in self.path.suffix for ex in IMAGE_EXTENSIONS):
                 func = lazyload_image
-            elif any(ex in self.path.suffix for ex in self.SOUND_EXTENSIONS):
+            elif any(ex in self.path.suffix for ex in SOUND_EXTENSIONS):
                 func = lazyload_sfx
-            elif any(ex in self.path.suffix for ex in self.FONT_EXTENSIONS):
+            elif any(ex in self.path.suffix for ex in FONT_EXTENSIONS):
                 func = lazyload_font
-            elif any(ex in self.path.suffix for ex in self.JSON_EXTENSIONS):
+            elif any(ex in self.path.suffix for ex in JSON_EXTENSIONS):
                 func = lazyload_json
             else:
                 func = lazyload_text
@@ -71,29 +70,28 @@ class AssetManager(LoopManager):
     def __init__(self, loop: asyncio.AbstractEventLoop):
         super().__init__(loop)
 
-        self.asset_queue: list[pathlib.Path] = []
-        self.asset_results: dict[pathlib.Path, LazyAsset] = {}
+        self.asset_queue: list[LazyAsset] = []
+        self.asset_results: dict[pathlib.Path, Asset] = {}
 
     def add_asset(self, path: pathlib.Path):
-        self.asset_queue.append(path)
+        heapq.heappush(self.asset_queue, LazyAsset(self.loop, path))
 
-    def get_asset(self, path: pathlib.Path) -> LazyAsset:
-        asset = self.asset_results[path]
-        if asset == None:
-            self.asset_results[path] = LazyAsset(self.loop, path)
-            return self.asset_results[path]
-        else:
-            return asset
+    async def get_asset(self, path: pathlib.Path) -> Asset:
+        while (self.asset_results.get(path, None) == None) and (path not in self.asset_results.keys()):
+            await self.update()
 
-    def update(self):
-        for item in self.asset_queue:
-            data = LazyAsset(self.loop, item)
+        return self.asset_results[path]
+
+    def remove_asset(self, asset: LazyAsset):
+        self.asset_queue.remove(asset)
+
+    async def update(self):
+        while self.asset_queue and len(self.asset_queue) != 0:
+            item = heapq.heappop(self.asset_queue)
 
             self.asset_results.update(
-                {item: data}
+                {item.path: await item.get_data()}
             )
-
-            self.asset_queue.remove(item)
 
     def quit(self):
         self.asset_queue.clear()

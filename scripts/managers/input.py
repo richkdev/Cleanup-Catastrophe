@@ -1,4 +1,5 @@
 import pygame
+import os
 import pathlib
 import enum
 import json
@@ -55,7 +56,12 @@ class InputManager(BaseManager):
 
     def load_input_map(self, json_path: pathlib.Path):
         path = utils.newPath(str(json_path))
-        data: dict[str, list[str]] = common.ASSET_DICT.get(path, json.loads(open(path).read())) # type: ignore
+        data: dict[str, list[str]]
+
+        if not path.exists():
+            path = common.TEMPLATE_INPUT_MAP_PATH
+
+        data = common.ASSET_DICT.get(path, json.loads(open(path).read())) # type: ignore
 
         for input_name, raw_codes in data.items():
             self.set_mapping(InputStuff(input_name.lower()), raw_codes)
@@ -86,11 +92,13 @@ class InputManager(BaseManager):
                 self.input_map[input_name].append(new_code)
 
     def update(self):
-        self.events = pygame.event.get()
+        # NOTE: exclusive to pygbag, getting events must be done after getting key presses. see https://discord.com/channels/772505616680878080/971360806287577098/1349524976922918923
+
         self.key = pygame.key.get_pressed()
         self.key_jp = pygame.key.get_just_pressed()
         self.mouse.x, self.mouse.y = pygame.mouse.get_pos(False)
         self.mouse_rel.x, self.mouse_rel.y = pygame.mouse.get_rel()
+        self.events = pygame.event.get()
 
         for event in self.events:
             if event.type == pygame.JOYDEVICEADDED:

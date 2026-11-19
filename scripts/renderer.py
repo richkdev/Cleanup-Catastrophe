@@ -7,11 +7,11 @@ ctx = zengl.context()
 screen_texture = ctx.image(size=common.SCREEN_SIZE, format='rgba8unorm')
 
 
-match not common.retroMode:
+match not common.RETROMODE:
     case True:
         pipeline = ctx.pipeline(
-            vertex_shader=open(common.vertShader_path).read(),
-            fragment_shader=open(common.fragShader_path).read(),
+            vertex_shader=open(common.VERT_SHADER_PATH).read(),
+            fragment_shader=open(common.FRAG_SHADER_PATH).read(),
             layout=[
                 {
                     'name': 'MainTexture',
@@ -40,8 +40,8 @@ match not common.retroMode:
         ibo = ctx.buffer(data=struct.pack('6I', *[0, 1, 2, 1, 2, 3]), index=True)
 
         pipeline = ctx.pipeline(
-            vertex_shader=open(common.vertShader_path, 'r').read(),
-            fragment_shader=open(common.fragShader_path, 'r').read(),
+            vertex_shader=open(common.VERT_SHADER_PATH, 'r').read(),
+            fragment_shader=open(common.FRAG_SHADER_PATH, 'r').read(),
             layout=[
                 {
                     'name': 'MainTexture',

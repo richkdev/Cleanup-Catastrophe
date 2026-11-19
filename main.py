@@ -3,7 +3,8 @@
 #  "pygame-ce",
 #  "zengl",
 #  "numpy",
-#  "pytmx"
+#  "pytmx",
+#  "requests"
 # ]
 # ///
 

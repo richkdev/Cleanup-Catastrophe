@@ -83,7 +83,8 @@ class BaseSprite(pygame.sprite.DirtySprite):
             # print(f"Moved {type(self).__name__} in place by {pos}")
 
     def shake(self, seed: pygame.typing.Point):
-        self.rect.x, self.rect.y = self.old_pos.x + common.RNG.uniform(0, seed[0]), self.old_pos.y + common.RNG.uniform(0, seed[1])
+        # TODO: add rand direction for the ip
+        self.pos = self.old_pos + (common.RNG.uniform(0, seed[0]), common.RNG.uniform(0, seed[1]))
 
 
 class RSprite(BaseSprite):
@@ -193,12 +194,6 @@ class RGroup[_RSprite: (RSprite | RGroup[RSprite])](pygame.sprite.LayeredDirty[_
         if pos != None:
             self.move_to(pos)
 
-        for spr in self.sprites():
-            if self.pos.x > spr.pos.x:
-                self.pos.x = spr.pos.x
-            if self.pos.y > spr.pos.y:
-                self.pos.y = spr.pos.y
-
         print(f"Loaded {type(self).__name__} sprite group, at {self.pos}, with {len(self.sprites())} starting sprites")
 
     def update(self, dt: float):
@@ -223,3 +218,7 @@ class RGroup[_RSprite: (RSprite | RGroup[RSprite])](pygame.sprite.LayeredDirty[_
     def shake(self, seed: pygame.typing.Point):
         for sprite in self.sprites():
             sprite.shake(seed)
+
+    def kill(self):
+        for sprite in self.sprites():
+            self.remove_internal(sprite)

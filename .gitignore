@@ -228,10 +228,8 @@ build/
 dist/
 
 # game stuff
-savefiles/
+savefiles/local.json
 logs/
 *.log
 *.tiled-project
 *.tiled-session
-
-tmp/

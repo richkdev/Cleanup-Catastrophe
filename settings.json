@@ -1,10 +1,10 @@
 {
     "debug": true,
-    "opengl": true,
+    "opengl": false,
     "maxFPS": 60,
     "volume": 50,
     "retroMode": true,
-    "savefiles": "savefiles/local.json",
-    "input_map": "input_map.json",
+    "savefile": "savefiles/local.json",
+    "input_map": "savefiles/input_map.json",
     "logs": "logs/"
 }

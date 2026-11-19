@@ -1,0 +1,17 @@
+[
+    {
+        "action": "normal",
+        "file": "paul_dialogue.png",
+        "frames": [
+            {
+                "frame": 0,
+                "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 64,
+                    "h": 122
+                }
+            }
+        ]
+    }
+]

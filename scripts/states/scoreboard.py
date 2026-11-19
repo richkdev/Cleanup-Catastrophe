@@ -29,6 +29,18 @@ class Scoreboard(State):
         self.text_input = TextInput()
 
     def load_sprites(self):
+        if bool(self.shared_state_data.get('session_score')):
+            self.text_input.set_input_mode(True)
+            self.text_input_place = ""
+        else:
+            temp = filehandling.get_item_local("scores")
+            text = ""
+
+            for i in temp:
+                text += f"{(i['name'])}: {i['score']}\n"
+
+            self.text_input_place = text
+
         self.sprites.add(self.text_input)
 
     def prepare_next_states(self):
@@ -41,24 +53,26 @@ class Scoreboard(State):
         common.SOUND_MANAGER.bgm.play("wake-up-call")
 
     def logic(self):
-        if common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_CONFIRM) and not self.text_input.can_input:
-            self.text_input.set_input_mode(True)
-
         if self.text_input.can_input:
-            pygame.key.set_text_input_rect((0, 0, *common.SCREEN_SIZE))
+            if common.IS_PYGBAG:
+                fufu = platform.window.prompt("insert name") # type: ignore -> blocking
+                if fufu != None:
+                    self.text_input_place = str(fufu)
+                    self.text_input.confirm()
+            else:
+                pygame.key.set_text_input_rect((0, 0, *common.SCREEN_SIZE))
 
-            for event in common.INPUT_MANAGER.get_event():
-                if event.type == pygame.TEXTINPUT:
-                    self.text_input_place += event.text
-                if event.type == pygame.TEXTEDITING:
-                    temp = list(self.text_input_place)
-                    temp[event.start:(event.start+event.length)] = event.text
-                    self.text_input_place = "".join(temp)
+                for event in common.INPUT_MANAGER.get_event():
+                    if event.type == pygame.TEXTINPUT:
+                        self.text_input_place += event.text
+                    if event.type == pygame.TEXTEDITING:
+                        temp = list(self.text_input_place)
+                        temp[event.start:(event.start+event.length)] = event.text
+                        self.text_input_place = "".join(temp)
 
-            if common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_CONFIRM) and len(self.text_input_place) > 0:
-                self.text_input.confirm()
-                filehandling.set_local_score(self.text_input_place, int(self.shared_state_data.get('score', 0)))
-                self.text_input_place = filehandling.get_local_scores()
+                if common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_CONFIRM) and len(self.text_input_place) > 0:
+                    self.text_input.confirm()
+                    filehandling.save_item_local(self.text_input_place, int(self.shared_state_data.get('session_score', 0)))
 
         self.text_input.set_text(self.text_input_place, color=colors.WHITE)
 

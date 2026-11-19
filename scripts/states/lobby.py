@@ -36,10 +36,13 @@ class Lobby(State):
         ]
 
     def prepare_sprites(self):
-        self.stat_score = Statistic(pos=(5, 10))
+        self.stat_trash = Statistic(pos=(5, 10))
+        self.stat_trash.set_icon(utils.newPath("assets/img/ui/trash_icon.png"))
+        self.stat_trash.set_text(pos_ip=(20, 0))
+
+        self.stat_score = Statistic(pos=(5, 35))
         self.stat_score.set_icon(utils.newPath("assets/img/ui/coin.png"))
-        self.stat_score.text_sprite.move_ip((20, 0))
-        self.stat_score.set_text(str(self.shared_state_data.get('score', 0)))
+        self.stat_score.set_text(pos_ip=(20, 0))
 
         common.SPRITE_MANAGER.add_sprites_map(StateID.LOBBY, utils.newPath("assets/layouts/lobby.tmx"))
         self.map_group: RGroup[WorldObject] = common.SPRITE_MANAGER.get_sprites(StateID.LOBBY)
@@ -71,10 +74,20 @@ class Lobby(State):
         self.map_vel = pygame.Vector2()
 
     def load_sprites(self):
+        self.stat_trash.set_text(str(self.shared_state_data.get('trash_collected', 0)))
+
+        score = self.shared_state_data.get('session_score')
+        score_int = int(score) if score != None else 0
+        self.stat_score.set_text(str(score_int))
+        self.shared_state_data.update({'score': score_int})
+        if bool(score):
+            del self.shared_state_data["session_score"]
+
         self.sprites.add(
             self.background_wo,
             self.map_group,
             self.player,
+            self.stat_trash,
             self.stat_score,
         )
 
@@ -82,8 +95,6 @@ class Lobby(State):
         common.SOUND_MANAGER.bgm.play("supadood", -1)
 
     def logic(self):
-        self.stat_score.set_text(str(self.shared_state_data.get('score', 0)))
-
         for cloud in self.clouds_group:
             if cloud.pos.x >= common.SCREEN_WIDTH*1.5:
                 cloud.move_to((-common.SCREEN_WIDTH/2, cloud.pos.y))
@@ -94,9 +105,9 @@ class Lobby(State):
         elif common.INPUT_MANAGER.get_input(InputStuff.ACTION_RIGHT):
             self.map_vel.x += self.player.acceleration.x if abs(self.map_vel.x) < self.player.max_velocity.x else 0
         else:
-            if self.map_vel.x != 0:
-                dir = int(self.map_vel.x/abs(self.map_vel.x))
-                self.map_vel.x -= dir * self.player.acceleration.x
+            if self.player.is_grounded and self.map_vel.x != 0:
+                dir_x = int(self.map_vel.x/abs(self.map_vel.x))
+                self.map_vel.x -= dir_x * common.FRICTION
 
         if common.INPUT_MANAGER.get_input(InputStuff.ACTION_UP):
             self.player.jump()
@@ -107,6 +118,10 @@ class Lobby(State):
         self.map_group.move_parallax(-self.map_vel*self.dt)
 
         if self.player.collision():
+            if self.player.is_side_colliding:
+                # NOTE: remove x vel when colliding with wall
+                self.map_vel.x = 0
+
             self.player.move_ip((self.player.old_pos.x - self.player.pos.x, 0))
             self.map_group.move_parallax(self.map_vel*self.dt)
 

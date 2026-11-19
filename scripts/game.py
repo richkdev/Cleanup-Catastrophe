@@ -137,14 +137,14 @@ class Game:
 
         while common.IS_RUNNING:
             try:
-                common.ASSET_MANAGER.update()
+                await common.ASSET_MANAGER.update()
                 common.INPUT_MANAGER.update()
                 self.current_state.update()
                 self.render()
             except StateSwitch as e:
                 await self.switch_state(e.state_id, e.shared_state_data)
 
-            await asyncio.sleep(0 if not common.IS_PYODIDE else 1/common.FPS)
+            await asyncio.sleep(0)
 
         pygame.quit()
 
@@ -179,7 +179,7 @@ class Game:
             self.ctx.new_frame()
 
             self.screen_texture.clear()
-            self.screen_texture.write(data=pygame.image.tobytes(self.screen, 'RGBA', flipped=(not common.retroMode)), size=common.SCREEN_SIZE)
+            self.screen_texture.write(data=pygame.image.tobytes(self.screen, 'RGBA', flipped=(not common.RETROMODE)), size=common.SCREEN_SIZE)
 
             self.pipeline.render()
 

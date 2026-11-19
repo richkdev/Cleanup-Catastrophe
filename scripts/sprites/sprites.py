@@ -37,6 +37,7 @@ class Player(RSprite):
 
         self.is_colliding: bool = False
         self.is_grounded: bool = False
+        self.is_side_colliding: bool = False
 
     def set_collideables(self, collideables: RGroup[WorldObject]):
         self.collideables = collideables
@@ -75,9 +76,11 @@ class Player(RSprite):
                 shortest_distance = min(distances)
                 if shortest_distance == distances[0]:
                     self.rect.right = colliding_rect.left
+                    self.is_side_colliding = True
 
                 if shortest_distance == distances[1]:
                     self.rect.left = colliding_rect.right
+                    self.is_side_colliding = True
 
                 if shortest_distance == distances[2]:
                     self.rect.bottom = colliding_rect.top

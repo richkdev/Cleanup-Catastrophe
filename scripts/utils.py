@@ -6,6 +6,8 @@ import sys
 import os
 import sys
 import platform
+import tempfile
+import requests
 import functools
 
 from scripts import common
@@ -43,23 +45,23 @@ Dependency info
     pygame-ce version               {pygame.version.vernum}
     SDL version                     {pygame.version.SDL}
     ZenGL version                   {zengl.__dict__['__version__'] if zengl else "UNKNOWN"}
-    pygbag version                  {pygbag.__version__ if pygbag else "UNKNOWN"}
+    pygbag version                  {"CHECK ABOVE" if pygbag else "UNKNOWN"}
     PyInstaller version             {pyi.__version__ if pyi else "UNKNOWN"}
 
 Platform info
     Platform name                   {platform.platform()}
     Running on Emscripten?          {common.IS_WEB}
     Running on pygbag?              {common.IS_PYGBAG}
-    Running on Pyodide?             {common.IS_PYODIDE}
-    Supports OpenGL?                {bool(pygame.OPENGL)}
+    Supports OpenGL?                {zengl != None}
     Running on OpenGL?              {common.FLAG_OPENGL}
 
 Game info
     Game version                    {common.VERSION}
     Maximum FPS                     {common.FPS}
-    CRT shader enabled?             {common.retroMode}
-    Vertex shader path              {common.vertShader_path}
-    Fragment shader path            {common.fragShader_path}
+    Savefile path                   {common.SAVEFILE_PATH}
+    CRT shader enabled?             {common.RETROMODE}
+    Vertex shader path              {common.VERT_SHADER_PATH}
+    Fragment shader path            {common.FRAG_SHADER_PATH}
     Discord Presence allowed?       {not common.IS_WEB}
 
 =====================================================
@@ -73,7 +75,42 @@ def newPath(relPath: str) -> pathlib.Path:
         basePath = sys._MEIPASS # type: ignore -> pyinstaller temp folder
     else:
         basePath = os.path.abspath('.')
-    return pathlib.Path(os.path.join(basePath, relPath))
+    resultPath = pathlib.Path(os.path.join(basePath, relPath))
+    if resultPath.exists():
+        return resultPath
+    else:
+        return pathlib.Path(relPath)
+
+
+@functools.lru_cache
+async def fetch(path: pygame.typing._PathLike) -> pathlib.Path:
+    """
+    use this to fetch web stuff, either text or binary files.
+    can be used on pygbag or local.
+    returns a temp file on disk for you to open manually.
+    open the temp file via asset manager or built in open func, either way works.
+    dont forget to delete the temp file once youre done with it!
+    """
+
+    if "http" in (str_path:=str(path)):
+        url = newPath(str_path).as_posix().replace(":/", "://")
+        temp = tempfile.mkstemp()
+        tmp_path = newPath(temp[1])
+
+        if common.IS_PYGBAG:
+            async with platform.fopen(url, "rb") as data: # type: ignore -> for pygbag specifically
+                data.rename_to(tmp_path)
+        else:
+            response = requests.get(url=url, stream=True)
+            response.raise_for_status()
+
+            with open(tmp_path, "wb") as data:
+                for chunk in response.iter_content(chunk_size=1024):
+                    data.write(chunk)
+
+        return tmp_path
+    else:
+        raise FileNotFoundError("File is not a URL.")
 
 
 @functools.lru_cache

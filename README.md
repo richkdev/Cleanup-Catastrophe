@@ -33,12 +33,12 @@ WIP
 You can run the game by running one of the following command in your terminal:
 
 * For local: `python main.py`
-* For web: `python -m pygbag --no_opt --disable-sound-format-error main.py`
+* For web: `python -m pygbag --no_opt --disable-sound-format-error --PYBUILD 3.14 main.py`
 
 ## BUILDING
 
 * For local: `pyinstaller main.spec` (exported file type will depend on your system, e.g. `CleanupCatastrophe.exe` for Windows, `CleanupCatastrophe.app` for macOS, etc.)
-* For web: `python -m pygbag --no_opt --disable-sound-format-error --build main.py`
+* For web: `python -m pygbag --no_opt --disable-sound-format-error --PYBUILD 3.14 --build main.py`
 
 ## LICENSE
 
