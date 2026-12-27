@@ -94,6 +94,11 @@ def is_url(path: pygame.typing._PathLike) -> bool:
     return "http" in str(path)
 
 
+@functools.lru_cache
+def fix_url(path: pygame.typing._PathLike) -> str:
+    return newPath(str(path)).as_posix().replace(":/", "://") # NOTE never ever replace https with http, since CORS fetcb mode is enabled on pygbag
+
+
 async def fetch_get(path: pygame.typing._PathLike, headers: dict[str, typing.Any] = {}, data: dict[str, typing.Any] = {}) -> pathlib.Path:
     """
     use this to do GET requests on web stuff that is either text or binary files.
@@ -104,13 +109,13 @@ async def fetch_get(path: pygame.typing._PathLike, headers: dict[str, typing.Any
     """
 
     if is_url(path):
-        url = newPath(str(path)).as_posix().replace(":/", "://").replace("https", "http")
-        temp = tempfile.mkstemp(dir=common.TEMP_DIR)
+        url = fix_url(path)
+        temp = tempfile.mkstemp(dir=common.TEMP_DIR, prefix=(str(common.TEMP_DIR) if common.IS_PYGBAG else ""))
         tmp_path = newPath(temp[1])
 
         if common.IS_PYGBAG:
             async with platform.fopen(url, "rb") as file: # type: ignore -> for pygbag specifically
-                file.rename_to(str(tmp_path))
+                file.rename_to(tmp_path)
         else:
             async with aiohttp.ClientSession() as session:
                 async with session.get(url=url, headers=headers, json=data) as response:
@@ -135,8 +140,8 @@ async def fetch_post(path: pygame.typing._PathLike, headers: dict[str, typing.An
     """
 
     if is_url(path):
-        url = newPath(str(path)).as_posix().replace(":/", "://").replace("https", "http")
-        temp = tempfile.mkstemp(dir=common.TEMP_DIR)
+        url = fix_url(path)
+        temp = tempfile.mkstemp(dir=common.TEMP_DIR, prefix=(str(common.TEMP_DIR) if common.IS_PYGBAG else ""))
         tmp_path = newPath(temp[1])
 
         if common.IS_PYGBAG:
