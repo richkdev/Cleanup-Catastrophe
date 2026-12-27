@@ -6,6 +6,7 @@ import dataclasses
 import heapq
 
 from scripts.managers.basemanager import LoopManager
+from scripts import utils
 
 
 async def lazyload_image(path: pathlib.Path) -> pygame.Surface:
@@ -18,10 +19,16 @@ async def lazyload_font(path: pathlib.Path) -> pygame.Font:
     return pygame.font.Font(path, 16)
 
 async def lazyload_json(path: pathlib.Path) -> list | dict:
-    return json.loads(open(path).read())
+    with open(path) as f:
+        content = f.read()
+        f.close()
+    return json.loads(content)
 
 async def lazyload_text(path: pathlib.Path) -> str:
-    return open(path).read()
+    with open(path) as f:
+        content = f.read()
+        f.close()
+    return content
 
 
 Asset = pygame.typing.FileLike | pygame.Surface | pygame.Sound | pygame.Font | list | dict
@@ -35,6 +42,7 @@ JSON_EXTENSIONS = ('json')
 class LazyAsset:
     loop: asyncio.AbstractEventLoop
     path: pathlib.Path
+    name: pathlib.Path
 
     def __post_init__(self):
         if self.path.exists() and self.path.is_file():
@@ -73,8 +81,8 @@ class AssetManager(LoopManager):
         self.asset_queue: list[LazyAsset] = []
         self.asset_results: dict[pathlib.Path, Asset] = {}
 
-    def add_asset(self, path: pathlib.Path):
-        heapq.heappush(self.asset_queue, LazyAsset(self.loop, path))
+    def add_asset(self, path: pathlib.Path, name: pathlib.Path | None = None):
+        heapq.heappush(self.asset_queue, LazyAsset(self.loop, path, path if name == None else name))
 
     async def get_asset(self, path: pathlib.Path) -> Asset:
         while (self.asset_results.get(path, None) == None) and (path not in self.asset_results.keys()):
@@ -82,15 +90,21 @@ class AssetManager(LoopManager):
 
         return self.asset_results[path]
 
-    def remove_asset(self, asset: LazyAsset):
-        self.asset_queue.remove(asset)
+    def remove_asset(self, path: pathlib.Path):
+        for asset in self.asset_queue:
+            if asset.path == path:
+                self.asset_queue.remove(asset)
+
+    def reload_asset(self, path: pathlib.Path, name: pathlib.Path | None = None):
+        self.remove_asset(path)
+        self.add_asset(path, name)
 
     async def update(self):
         while self.asset_queue and len(self.asset_queue) != 0:
             item = heapq.heappop(self.asset_queue)
 
             self.asset_results.update(
-                {item.path: await item.get_data()}
+                {item.name: await item.get_data()}
             )
 
     def quit(self):

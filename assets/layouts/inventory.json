@@ -1,0 +1,10 @@
+{
+    "items": {
+        "toy_rod": 1,
+        "wooden_rod": 1
+    },
+    "upgrades": {
+        "magnet": 1,
+        "shield": 1
+    }
+}

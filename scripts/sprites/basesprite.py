@@ -66,7 +66,11 @@ class BaseSprite(pygame.sprite.DirtySprite):
     def move(self):
         """modifiable"""
 
-        self.velocity += self.acceleration
+        self.velocity += self.acceleration * self.dt
+
+    def clamp(self, rect: pygame.typing.RectLike):
+        self.rect.clamp_ip(rect)
+        self.move_to(self.rect.topleft)
 
     def move_to(self, pos: pygame.typing.Point):
         if pos != (self.pos.x, self.pos.y):
@@ -194,7 +198,12 @@ class RGroup[_RSprite: (RSprite | RGroup[RSprite])](pygame.sprite.LayeredDirty[_
         if pos != None:
             self.move_to(pos)
 
+        self.data: dict[str, typing.Any] = {}
+
         print(f"Loaded {type(self).__name__} sprite group, at {self.pos}, with {len(self.sprites())} starting sprites")
+
+    def set_data(self, name: str, val: typing.Any):
+        self.data.update({name: val})
 
     def update(self, dt: float):
         for sprite in self.sprites():

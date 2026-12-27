@@ -7,7 +7,7 @@ ctx = zengl.context()
 screen_texture = ctx.image(size=common.SCREEN_SIZE, format='rgba8unorm')
 
 
-match not common.RETROMODE:
+match not common.RETRO_MODE:
     case True:
         pipeline = ctx.pipeline(
             vertex_shader=open(common.VERT_SHADER_PATH).read(),

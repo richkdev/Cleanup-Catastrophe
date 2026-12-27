@@ -1,8 +1,10 @@
 # change log lol
 
-## v.0.3.0 - swagmoney update
+## v.0.4.0 - funny update
 
-### details
+- ...
+
+## v.0.3.0 - swagmoney update
 
 - switched to pygame-ce! frects are so cool
 - switched from multithreading to asyncio for web compat
@@ -11,13 +13,7 @@
 - WIP hub world for selecting gamemodes, just need to add a camera system
 - custom descriptions for discord rich presence based on gamestate
 
-### notes
-
-WIP
-
 ## v.0.2.0 - the extra awesome update
-
-### details
 
 - added multithreading so processes can work in parallel
 - restructured files (again)
@@ -27,14 +23,12 @@ WIP
 - added emscripten detection for running on pygbag
 - added `_MEIPASS` detection for native building
 
-### notes
+oh and heres a lil something for yall:
 
 1. made a proof-of-concept for the 20 seconds jam 2023: _<https://richkdev.itch.io/cleanup-catastrophe-proto>_
 2. porting pygame to wasm is tiring, might scrap it next update
 
 ## v.0.1.1 - the awesome update
-
-### details
 
 - restructured files + added new files
 - came up with a sick new logo
@@ -46,8 +40,6 @@ WIP
 - added opengl context, which uses GPU instead of CPU (thanks DaFluffyPotato)
 - tried to export using pyinstaller, it kind of works (will fix spec file later)
 - removed herobrine
-
-### notes
 
 i should name the next update as "the extra awesome update"
 

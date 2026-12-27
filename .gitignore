@@ -231,5 +231,6 @@ dist/
 savefiles/local.json
 logs/
 *.log
+temp_CC/
 *.tiled-project
 *.tiled-session

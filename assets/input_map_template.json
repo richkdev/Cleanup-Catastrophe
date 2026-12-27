@@ -6,7 +6,6 @@
     ],
     "action_cancel": [
         "escape",
-        "backspace",
         "JOYSTICK_BUTTON_2"
     ],
     "action_left": [

@@ -1,8 +1,6 @@
 import pygame
 import numpy
 
-from pygame.locals import *  # type: ignore
-
 from scripts import common, colors, utils, filehandling
 from scripts.managers.input import InputStuff
 
@@ -15,7 +13,7 @@ class Catastrophe(State):
     is_gamemode = True
     desc = "catastrophe"
 
-    def prepare_assets(self):
+    async def prepare_assets(self):
         self.assets_raw = [
             "assets/img/bg/",
             "assets/img/sprites/",
@@ -29,11 +27,10 @@ class Catastrophe(State):
             "reelin": "assets/sfx/reelin.wav",
         }
 
-    def prepare_sprites(self):
+    async def prepare_sprites(self):
         self.score: int = 0
 
-        min_score = self.shared_state_data.get('min_score', None)
-        self.minimum_score = min_score if min_score != None else 10
+        self.minimum_score = int(self.shared_state_data.get('min_score', 5))
 
         self.background = RSprite(static_image_path=utils.newPath("assets/img/bg/waters.png"))
 
@@ -78,11 +75,11 @@ class Catastrophe(State):
                     )
                     self.trashSprites.add(t)
 
-    def load_sprites(self):
+    async def load_sprites(self):
         self.seed: float = float(self.shared_state_data.get('seed', common.RNG.uniform()) % 1)
         self.game_start_time = pygame.time.get_ticks()
 
-        self.time_limit = int(self.shared_state_data.get('time_limit', 30))
+        self.time_limit = int(self.shared_state_data.get('time_limit', 20)) # haha 20 seconds edition amirite
 
         self.rod.durability = int(self.shared_state_data.get('rod.durability', self.rod.durability))
 
@@ -95,18 +92,18 @@ class Catastrophe(State):
             self.rod_and_trash,
         )
 
-    def prepare_next_states(self):
+    async def prepare_next_states(self):
         self.is_reloadable = True
         self.next_states = [
             StateID.LOBBY,
             StateID.SCOREBOARD,
         ]
 
-    def load_assets(self):
+    async def load_assets(self):
         common.SOUND_MANAGER.bgm.play("waiting", -1)
         self._persistent_sfx_id = 0
 
-    def logic(self):
+    async def logic(self):
         self.progress.set_progress(
             progress=(self.score / self.minimum_score * 100)
         )
@@ -143,9 +140,9 @@ class Catastrophe(State):
         match self.rod.is_fishing:
             case False:
                 if common.INPUT_MANAGER.get_input(InputStuff.ACTION_LEFT) and self.rod.rect.left >= common.X_BORDER:
-                    self.rod.velocity.x = -50
+                    self.rod.velocity.x = -self.rod.max_velocity.x
                 elif common.INPUT_MANAGER.get_input(InputStuff.ACTION_RIGHT) and self.rod.rect.right <= common.SCREEN_WIDTH:
-                    self.rod.velocity.x = +50
+                    self.rod.velocity.x = +self.rod.max_velocity.x
                 else:
                     self.rod.velocity.x = 0
 
@@ -154,7 +151,7 @@ class Catastrophe(State):
                     print("fishing!")
                     self.rod.is_fishing = True
                     self.rod.durability -= 1
-                    self.rod.velocity.y = 50
+                    self.rod.velocity.y = self.rod.max_velocity.y*0.75
                     self._persistent_sfx_id = common.SOUND_MANAGER.sfx.play("reelin", loop=-1, max_time=4000)
 
             case True:

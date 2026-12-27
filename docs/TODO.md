@@ -18,6 +18,7 @@
 - [x] make `AssetManager` for handling loading of all assets (sounds, surfaces, etc.)
 - [x] make `InputManager` for handling input from multiple sources (keyboard, mouse, gamepad, etc.)
 - [x] implement our own gui elements n stuff
+- [ ] add normal maps stuff for dynamic lighting, based on this [explanation](https://www.youtube.com/watch?v=z11ftPwSLyI&t=14s) & [example](https://api.arcade.academy/en/stable/example_code/normal_mapping.html)
 
 ## art
 
@@ -34,3 +35,4 @@
 - [ ] make levels to teach new players how to play
 - [ ] add a shop system to purchase new rods using trash (e.g. premium fishing rod with 250 durability for 500 trash?)
 - [x] fix catastrophe gamemode so that the trash actually moves into the screen like how animal restaurant does it, with more trash floating in as you wait more, might want to use binomial distribution for that
+- [ ] MAKE BARTERING STATE, ACCESSIBLE EITHER FROM LOBBY OR SHOP

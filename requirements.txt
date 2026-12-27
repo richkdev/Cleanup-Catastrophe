@@ -5,4 +5,4 @@ pypresence>=4.3.0
 pyinstaller>=6.12.0
 pygbag>=0.9.3
 pytmx>=3.32
-requests>=2.31.0
+aiohttp>=3.14.5

@@ -5,7 +5,7 @@ import asyncio
 from time import time
 
 from scripts.managers.basemanager import LoopManager
-from scripts.common import VERSION
+from scripts.common import VERSION_RAW
 
 
 class DiscordRPCManager(LoopManager):
@@ -37,7 +37,7 @@ class DiscordRPCManager(LoopManager):
             await self.RPC.update(
                 pid=os.getpid(),
                 state=state,
-                details=VERSION,
+                details=VERSION_RAW,
                 start=self.startTime,
                 large_image="icon",
                 buttons=[
@@ -51,6 +51,7 @@ class DiscordRPCManager(LoopManager):
                     }
                 ]
             )
+            self.RPC.update_event_loop(self.loop)
         except Exception as e:
             if e == dc.exceptions.PipeClosed:
                 await self.reconnect()

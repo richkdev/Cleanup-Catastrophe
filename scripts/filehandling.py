@@ -2,8 +2,7 @@ import pygame
 import pathlib
 import typing
 import platform
-
-from json import dump
+import json
 
 from scripts import common
 from scripts.sprites.trash import TrashType
@@ -31,7 +30,7 @@ def remove_item_web(item: str):
 
 def save_item_local(item: str, value: typing.Any):
     common.SAVEFILE.update({item: value})
-    dump(common.SAVEFILE, open(common.SAVEFILE_PATH, "w"), indent=4)
+    json.dump(common.SAVEFILE, open(common.SAVEFILE_PATH, "w"), indent=4)
 
 
 def get_item_local(item: str) -> typing.Any:

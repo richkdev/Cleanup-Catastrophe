@@ -1,7 +1,5 @@
 import pygame
 
-from pygame.locals import *  # type: ignore
-
 from scripts import common, utils
 from scripts.managers.input import InputStuff
 
@@ -14,7 +12,7 @@ class Lobby(State):
     is_gamemode = False
     desc = "At the lobby..."
 
-    def prepare_assets(self):
+    async def prepare_assets(self):
         self.assets_raw = [
             "assets/img/bg/",
             "assets/img/sprites/",
@@ -27,7 +25,7 @@ class Lobby(State):
             "noTrash": "assets/sfx/noTrash.wav",
         }
 
-    def prepare_next_states(self):
+    async def prepare_next_states(self):
         self.is_reloadable = False
         self.next_states = [
             StateID.SHOP,
@@ -35,14 +33,14 @@ class Lobby(State):
             StateID.SCOREBOARD,
         ]
 
-    def prepare_sprites(self):
+    async def prepare_sprites(self):
         self.stat_trash = Statistic(pos=(5, 10))
         self.stat_trash.set_icon(utils.newPath("assets/img/ui/trash_icon.png"))
         self.stat_trash.set_text(pos_ip=(20, 0))
 
-        self.stat_score = Statistic(pos=(5, 35))
-        self.stat_score.set_icon(utils.newPath("assets/img/ui/coin.png"))
-        self.stat_score.set_text(pos_ip=(20, 0))
+        self.stat_money = Statistic(pos=(5, 35))
+        self.stat_money.set_icon(utils.newPath("assets/img/ui/coin.png"))
+        self.stat_money.set_text(pos_ip=(20, 0))
 
         common.SPRITE_MANAGER.add_sprites_map(StateID.LOBBY, utils.newPath("assets/layouts/lobby.tmx"))
         self.map_group: RGroup[WorldObject] = common.SPRITE_MANAGER.get_sprites(StateID.LOBBY)
@@ -73,14 +71,20 @@ class Lobby(State):
 
         self.map_vel = pygame.Vector2()
 
-    def load_sprites(self):
+    async def load_sprites(self):
         self.stat_trash.set_text(str(self.shared_state_data.get('trash_collected', 0)))
 
-        score = self.shared_state_data.get('session_score')
-        score_int = int(score) if score != None else 0
-        self.stat_score.set_text(str(score_int))
-        self.shared_state_data.update({'score': score_int})
-        if bool(score):
+        self.money = int(self.shared_state_data.get('money', 0))
+        self.stat_money.set_text(str(self.money))
+        self.shared_state_data.update({'money': self.money})
+
+        prev_score = int(self.shared_state_data.get('trash_collected', 0))
+        session_score = int(self.shared_state_data.get('session_score', 0))
+        new_score = prev_score + session_score
+        self.stat_trash.set_text(str(new_score))
+        self.shared_state_data.update({'trash_collected': new_score})
+
+        if self.shared_state_data.get('session_score'):
             del self.shared_state_data["session_score"]
 
         self.sprites.add(
@@ -88,13 +92,13 @@ class Lobby(State):
             self.map_group,
             self.player,
             self.stat_trash,
-            self.stat_score,
+            self.stat_money,
         )
 
-    def load_assets(self):
+    async def load_assets(self):
         common.SOUND_MANAGER.bgm.play("supadood", -1)
 
-    def logic(self):
+    async def logic(self):
         for cloud in self.clouds_group:
             if cloud.pos.x >= common.SCREEN_WIDTH*1.5:
                 cloud.move_to((-common.SCREEN_WIDTH/2, cloud.pos.y))

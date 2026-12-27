@@ -6,7 +6,7 @@ RED = pygame.Color(255, 0, 0, 255)
 
 YELLOW = pygame.Color(255, 255, 0, 255)
 
-SAND = pygame.Color(255, 235, 100)
+SAND = pygame.Color(255, 233, 127)
 
 GREEN = pygame.Color(0, 255, 0, 255)
 

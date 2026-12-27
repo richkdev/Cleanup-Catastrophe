@@ -72,7 +72,7 @@ class Game:
         if common.FLAG_DEBUG:
             print(utils.get_game_data(), pygame.display.Info(), common.INITIAL_WINDOW_SIZE, common.SCREEN_SIZE)
 
-        pygame.display.set_caption(f"Cleanup Catastrophe! ({common.VERSION})")
+        pygame.display.set_caption(f"Cleanup Catastrophe! ({common.VERSION_RAW})")
         pygame.display.set_icon(common.TEMPLATE_IMAGE_SURF)
 
         pygame.mouse.set_pos((0, 0))
@@ -112,6 +112,11 @@ class Game:
             self.loop.stop()
             self.loop.close()
 
+            for temp in common.TEMP_DIR.iterdir():
+                os.remove(temp)
+
+            common.TEMP_DIR.rmdir()
+
         raise SystemExit
 
     async def switch_state(self, state_id: StateID, shared_state_data: dict[str, typing.Any]) -> None:
@@ -139,7 +144,7 @@ class Game:
             try:
                 await common.ASSET_MANAGER.update()
                 common.INPUT_MANAGER.update()
-                self.current_state.update()
+                await self.current_state.update()
                 self.render()
             except StateSwitch as e:
                 await self.switch_state(e.state_id, e.shared_state_data)
@@ -179,7 +184,7 @@ class Game:
             self.ctx.new_frame()
 
             self.screen_texture.clear()
-            self.screen_texture.write(data=pygame.image.tobytes(self.screen, 'RGBA', flipped=(not common.RETROMODE)), size=common.SCREEN_SIZE)
+            self.screen_texture.write(data=pygame.image.tobytes(self.screen, 'RGBA', flipped=(not common.RETRO_MODE)), size=common.SCREEN_SIZE)
 
             self.pipeline.render()
 

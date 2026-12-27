@@ -1,5 +1,4 @@
 import pygame
-from pygame.locals import *  # type: ignore
 
 import enum
 import typing
@@ -61,8 +60,8 @@ class State:
         self.desc: str = f"In a heck of a {self.desc.upper()}" if self.is_gamemode else self.desc
 
     async def prepare(self) -> None:
-        if not self.is_prepared or self.is_reloadable:
-            self.prepare_assets()
+        if (not self.is_prepared) or self.is_reloadable:
+            await self.prepare_assets()
 
             for asset_raw in self.assets_raw:
                 asset = utils.newPath(asset_raw)
@@ -72,22 +71,24 @@ class State:
                 asset = utils.newPath(path)
 
                 if "sfx" in path:
-                    self.assets.append(asset)
-                    common.ASSET_MANAGER.add_asset(asset)
+                    await self.prepare_asset(asset)
 
             for path in self.assets:
                 common.ASSET_DICT.update(
                     {path: await common.ASSET_MANAGER.get_asset(path)}
                 )
 
-            self.prepare_sprites()
-            self.prepare_next_states()
+            await self.prepare_sprites()
+            await self.prepare_next_states()
             self.is_prepared = True
 
             print(f"Prepared {type(self).__name__} state")
 
     async def prepare_asset(self, path: pathlib.Path):
-        if path.is_file():
+        if utils.is_url(path):
+            temp_path = await utils.fetch_get(path)
+            common.ASSET_MANAGER.add_asset(temp_path, path)
+        elif path.is_file():
             common.ASSET_MANAGER.add_asset(path)
         elif path.is_dir():
             files = path.iterdir()
@@ -95,17 +96,15 @@ class State:
                 self.assets.append(file)
                 await self.prepare_asset(file)
         else:
-            # file is possibly a URL
-            temp = await utils.fetch(path)
-            common.ASSET_MANAGER.add_asset(temp)
+            raise FileNotFoundError(path)
 
-    def prepare_assets(self) -> None:
+    async def prepare_assets(self) -> None:
         raise NotImplementedError
 
-    def prepare_sprites(self) -> None:
+    async def prepare_sprites(self) -> None:
         raise NotImplementedError
 
-    def prepare_next_states(self) -> None:
+    async def prepare_next_states(self) -> None:
         ...
 
     async def load(
@@ -126,28 +125,28 @@ class State:
             else:
                 common.SOUND_MANAGER.sfx.add_sfx(name, utils.newPath(path))
 
-        self.load_assets()
-        self.load_sprites()
+        await self.load_assets()
+        await self.load_sprites()
 
         self.parent_sprites = sprites
         self.parent_sprites.add(self.sprites)
 
         print(f"Loaded {type(self).__name__} state")
 
-    def load_sprites(self) -> None:
+    async def load_sprites(self) -> None:
         ...
 
-    def load_assets(self) -> None:
+    async def load_assets(self) -> None:
         ...
 
-    def update(self) -> None:
+    async def update(self) -> None:
         for event in common.INPUT_MANAGER.get_event():
             if event.type == pygame.QUIT:
                 common.IS_RUNNING = False
 
         self.dt = max(common.MIN_DT, min(common.CLOCK.tick(common.FPS if not common.IS_WEB else 0)/1000, common.MAX_DT))
 
-        self.logic()
+        await self.logic()
 
         self.parent_sprites.update(self.dt)
         self.parent_sprites.draw(self.screen)
@@ -156,7 +155,7 @@ class State:
 
         common.SOUND_MANAGER.sfx.update()
 
-    def logic(self) -> None:
+    async def logic(self) -> None:
         ...
 
     def unload(self) -> None:

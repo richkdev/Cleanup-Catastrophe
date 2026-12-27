@@ -4,6 +4,7 @@ import sys
 import pathlib
 import typing
 import numpy
+import configparser
 
 from json import loads
 from datetime import datetime
@@ -12,21 +13,33 @@ from scripts.utils import newPath
 
 IS_RUNNING: bool = True
 
-VERSION = open(newPath("VERSION"), "r").read()
+VERSION_RAW = open(newPath("VERSION"), "r").read()
+VERSION: list[str] = VERSION_RAW.split('.')
 
-SOURCE_VERSION_PATH = "https://raw.githubusercontent.com/richkdev/Cleanup-Catastrophe/refs/heads/main/VERSION"
-SOURCE_VERSION = "NOT FETCHED YET"
+SOURCE_VERSION_RAW_PATH = "https://raw.githubusercontent.com/richkdev/Cleanup-Catastrophe/refs/heads/main/VERSION"
+SOURCE_VERSION_PATH = newPath(SOURCE_VERSION_RAW_PATH)
+SOURCE_VERSION_RAW = "NOT FETCHED YET"
+SOURCE_VERSION: list[str] = []
 
-SETTINGS: dict[str, typing.Any] = loads(open(newPath("settings.json")).read())
+SETTINGS_PATH = newPath("settings.ini")
+SETTINGS = configparser.ConfigParser()
+SETTINGS.read(SETTINGS_PATH)
+
+for key in SETTINGS['ENVIRON']:
+    try:
+        os.environ[key]
+    except Exception:
+        os.environ[key] = SETTINGS['ENVIRON'][key]
 
 IS_WEB: bool = sys.platform in ('emscripten', 'wasi')  # detect if wasm/emscripten context
-IS_PYGBAG: bool = bool(int(os.getenv('PYGBAG', default=0)))
+IS_PYGBAG: bool = bool(int(os.environ.get('PYGBAG', default=0)))
 IS_DISCORD_ALLOWED = not IS_WEB and not IS_PYGBAG
 
 SCREEN_WIDTH = 320
 SCREEN_HEIGHT = 224
 SCREEN_SIZE = (SCREEN_WIDTH, SCREEN_HEIGHT)
 SCREEN_MIDDLE = (SCREEN_WIDTH/2, SCREEN_HEIGHT/2)
+SCREEN_RECT = pygame.FRect(0, 0, *SCREEN_SIZE)
 FINAL_SCREEN_SIZE: tuple[int, int] = SCREEN_SIZE
 
 INITIAL_WINDOW_SIZE: tuple[int, int] = SCREEN_SIZE
@@ -35,27 +48,27 @@ WINDOW_SIZE: tuple[int, int] = SCREEN_SIZE
 X_BORDER = 8
 Y_BORDER = 8
 
-FLAG_OPENGL: bool = SETTINGS['opengl'] and not IS_WEB
-FLAG_DEBUG: bool = SETTINGS['debug']
+FLAG_OPENGL: bool = SETTINGS.getboolean('GAME', 'opengl') and not IS_WEB
+FLAG_DEBUG: bool = SETTINGS.getboolean('GAME', 'debug')
 
-FPS: float = SETTINGS['maxFPS']
+FPS: float = SETTINGS.getfloat('GAME', 'maxFPS')
 MIN_DT: float = (1/FPS)/1000
 MAX_DT: float = 1
 
-VOLUME: float = SETTINGS['volume'] / 100
+VOLUME: float = SETTINGS.getint('GAME', 'volume') / 100
 
-RETROMODE: bool = SETTINGS['retroMode']
-FRAG_SHADER_PATH  = newPath(f"assets/shaders/fragment_shaders/{'crt' if RETROMODE else 'normal'}.glsl")
-VERT_SHADER_PATH = newPath(f"assets/shaders/vertex_shaders/{'crt' if RETROMODE else 'normal'}.glsl")
+RETRO_MODE: bool = SETTINGS.getboolean('GAME', 'retroMode')
+FRAG_SHADER_PATH  = newPath(f"assets/shaders/fragment_shaders/{'crt' if RETRO_MODE else 'normal'}.glsl")
+VERT_SHADER_PATH = newPath(f"assets/shaders/vertex_shaders/{'crt' if RETRO_MODE else 'normal'}.glsl")
 
 TEMPLATE_SAVEFILE_PATH = newPath("assets/savefile_template.json")
-SAVEFILE_PATH = newPath(SETTINGS['savefile'])
+SAVEFILE_PATH = newPath(SETTINGS.get('GAME', 'savefile'))
 
 TEMPLATE_INPUT_MAP_PATH = newPath("assets/input_map_template.json")
-INPUT_MAP_PATH = newPath(SETTINGS['input_map'])
+INPUT_MAP_PATH = newPath(SETTINGS.get('GAME', 'input_map'))
 
 START_GAME_TIME = str(datetime.now().replace(microsecond=0)).replace(":", "-")
-LOG_DIRECTORY = newPath(SETTINGS['logs'])
+LOG_DIRECTORY = newPath(SETTINGS.get('GAME', 'logs'))
 
 CLOCK = pygame.time.Clock()
 
@@ -91,8 +104,26 @@ if not SAVEFILE_PATH.exists():
     os.makedirs(SAVEFILE_PATH.parent, exist_ok=True)
     with open(SAVEFILE_PATH, "w") as f:
         f.write(str(TEMPLATE_SAVEFILE).replace('\'', '\"'))
+        f.close()
 
 SAVEFILE = loads(open(SAVEFILE_PATH).read())
+
+ONLINE_MODE: bool = SETTINGS.getboolean('GAME', 'onlineMode')
+
+SERVER_ADDRESS: pathlib.Path
+
+if (balls:=os.environ.get("SERVER_ADDRESS")) != None:
+    SERVER_ADDRESS = newPath(balls)
+else:
+    SERVER_ADDRESS = newPath("http://127.0.0.1:80") # TODO set default server addr
+
+USER_ID: str
+
+API_KEY: str
+
+TEMP_DIR = newPath("temp_CC/")
+
+os.makedirs(TEMP_DIR, exist_ok=True)
 
 ##########################
 

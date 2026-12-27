@@ -1,5 +1,9 @@
 {
     "type": "ButtonGroup",
+    "pos": [
+        0,
+        0
+    ],
     "sprites": [
         {
             "type": "Button",
@@ -13,10 +17,13 @@
                 20,
                 40
             ],
-            "item_name": "Plastic fishing rod",
-            "item_desc": "Has 16 durability. Made by yours truly.",
-            "item_data": {
-                "rod.durability": 16
+            "shop_data": {
+                "id": "item.toy_rod",
+                "quantity": 8,
+                "durability": 8,
+                "name": "Toy fishing rod",
+                "desc": "Has 16 durability. Made by some big corpo..",
+                "price": 2
             }
         },
         {
@@ -31,10 +38,13 @@
                 70,
                 40
             ],
-            "item_name": "Wooden fishing rod",
-            "item_desc": "Has 32 durability. Made by yours truly too.",
-            "item_data": {
-                "rod.durability": 32
+            "shop_data": {
+                "id": "item.wooden_rod",
+                "quantity": 1,
+                "durability": 16,
+                "name": "Wooden fishing rod",
+                "desc": "Has 32 durability. Made by yours truly",
+                "price": 8
             }
         },
         {
@@ -49,10 +59,13 @@
                 20,
                 70
             ],
-            "item_name": "Magnet (DOESNT WORK YET)",
-            "item_desc": "Attracts trash towards your lure. Use it wisely!",
-            "item_data": {
-                "upgrade.magnet": 1
+            "shop_data": {
+                "id": "upgrade.magnet",
+                "quantity": 1,
+                "durability": 1,
+                "name": "Magnet",
+                "desc": "Attracts trash towards your lure, use it wisely!",
+                "price": 10
             }
         }
     ]

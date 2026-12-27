@@ -4,7 +4,6 @@
 #  "zengl",
 #  "numpy",
 #  "pytmx",
-#  "requests"
 # ]
 # ///
 

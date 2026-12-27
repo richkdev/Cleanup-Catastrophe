@@ -1,6 +1,7 @@
 import pygame
 import pytmx
 import pathlib
+import typing
 import json
 
 from scripts import common, utils
@@ -34,15 +35,6 @@ def parse_sprite(sprite_data: dict) -> _Sprite:
         pos=sprite_data.get('pos', (0, 0))
     )
 
-    try:
-        del sprite_data['type']
-        del sprite_data['static_image_path']
-        del sprite_data['sheet_path']
-        del sprite_data['size']
-        del sprite_data['pos']
-    except KeyError:
-        pass
-
     for name, val in sprite_data.items():
         sprite.set_data(name, val)
 
@@ -52,6 +44,11 @@ def parse_sprite(sprite_data: dict) -> _Sprite:
 def parse_group(group_data: dict) -> _Group:
     group_type = GROUP_NAME_DICT.get(str(group_data.get('type', "RGroup")), RGroup)
     group = group_type(*[parse_sprite(sprite_data) for sprite_data in group_data.get('sprites', [])])
+
+    group.move_to(group_data.get('pos', (0, 0)))
+
+    for name, val in group_data.items():
+        group.set_data(name, val)
 
     return group
 

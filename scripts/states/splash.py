@@ -1,7 +1,5 @@
 import pygame
 
-from pygame.locals import *  # type: ignore
-
 from scripts import common, colors
 from scripts.managers.input import InputStuff
 
@@ -14,17 +12,17 @@ class Splash(State):
     is_gamemode = False
     desc = "At the splash screen..."
 
-    def prepare_assets(self):
+    async def prepare_assets(self):
         self.assets_raw = [
             "assets/img/ui/logo.png",
-            common.SOURCE_VERSION_PATH
+            common.SOURCE_VERSION_RAW_PATH
         ]
 
         self.sounds_raw = {
             "cleanup-time": "assets/music/cleanup-time.wav",
         }
 
-    def prepare_sprites(self):
+    async def prepare_sprites(self):
         self.introText = Text()
         self.introText.set_text(
             text=f"press [ENTER] to begin",
@@ -38,23 +36,30 @@ class Splash(State):
         self.logo = MenuLogo()
         self.logo.move_to(((common.SCREEN_WIDTH-self.logo.size[0])/2, (common.SCREEN_HEIGHT-self.logo.size[1])/2))
 
-    def load_sprites(self):
+    async def load_sprites(self):
         self.sprites.add(
             self.logo,
             self.introText
         )
 
-    def prepare_next_states(self):
+    async def prepare_next_states(self):
         self.is_reloadable = True
         self.next_states = [
             StateID.LOBBY
         ]
 
-    def load_assets(self):
-        common.SOURCE_VERSION = str(common.ASSET_DICT.get(common.SOURCE_VERSION_PATH))
+    async def load_assets(self):
+        if (wait_for_it:=common.ASSET_DICT.get(common.SOURCE_VERSION_PATH)) == None:
+            common.SOURCE_VERSION_RAW = str(await common.ASSET_MANAGER.get_asset(common.SOURCE_VERSION_PATH))
+        else:
+            common.SOURCE_VERSION_RAW = str(wait_for_it)
+
+        common.SOURCE_VERSION = common.SOURCE_VERSION_RAW.split('.')
+
+        print("SRC VER", common.SOURCE_VERSION_RAW)
 
         common.SOUND_MANAGER.bgm.play("cleanup-time", -1)
 
-    def logic(self):
+    async def logic(self):
         if common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_CONFIRM):
             raise StateSwitch(StateID.LOBBY)

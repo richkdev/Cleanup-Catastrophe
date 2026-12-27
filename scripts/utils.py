@@ -1,14 +1,19 @@
 import pygame
 import numpy
 import pathlib
+import typing
 import json
 import sys
 import os
 import sys
 import platform
 import tempfile
-import requests
 import functools
+
+if sys.platform == "emscripten": # TODO fix for no circular import
+    import aio.fetch as pygbag_fetch # type: ignore
+else:
+    import aiohttp
 
 from scripts import common
 from scripts.sprites.sheet import Sheet
@@ -56,13 +61,15 @@ Platform info
     Running on OpenGL?              {common.FLAG_OPENGL}
 
 Game info
-    Game version                    {common.VERSION}
-    Maximum FPS                     {common.FPS}
+    Game version                    {common.VERSION_RAW}
     Savefile path                   {common.SAVEFILE_PATH}
-    CRT shader enabled?             {common.RETROMODE}
+    Settings path                   {common.SETTINGS_PATH}
+    Maximum FPS                     {common.FPS}
+    CRT shader enabled?             {common.RETRO_MODE}
     Vertex shader path              {common.VERT_SHADER_PATH}
     Fragment shader path            {common.FRAG_SHADER_PATH}
     Discord Presence allowed?       {not common.IS_WEB}
+    Online mode enabled?            {common.ONLINE_MODE}
 
 =====================================================
 """
@@ -83,34 +90,77 @@ def newPath(relPath: str) -> pathlib.Path:
 
 
 @functools.lru_cache
-async def fetch(path: pygame.typing._PathLike) -> pathlib.Path:
+def is_url(path: pygame.typing._PathLike) -> bool:
+    return "http" in str(path)
+
+
+async def fetch_get(path: pygame.typing._PathLike, headers: dict[str, typing.Any] = {}, data: dict[str, typing.Any] = {}) -> pathlib.Path:
     """
-    use this to fetch web stuff, either text or binary files.
+    use this to do GET requests on web stuff that is either text or binary files.
     can be used on pygbag or local.
     returns a temp file on disk for you to open manually.
     open the temp file via asset manager or built in open func, either way works.
     dont forget to delete the temp file once youre done with it!
     """
 
-    if "http" in (str_path:=str(path)):
-        url = newPath(str_path).as_posix().replace(":/", "://")
-        temp = tempfile.mkstemp()
+    if is_url(path):
+        url = newPath(str(path)).as_posix().replace(":/", "://").replace("https", "http")
+        temp = tempfile.mkstemp(dir=common.TEMP_DIR)
         tmp_path = newPath(temp[1])
 
         if common.IS_PYGBAG:
-            async with platform.fopen(url, "rb") as data: # type: ignore -> for pygbag specifically
-                data.rename_to(tmp_path)
+            async with platform.fopen(url, "rb") as file: # type: ignore -> for pygbag specifically
+                file.rename_to(tmp_path)
         else:
-            response = requests.get(url=url, stream=True)
-            response.raise_for_status()
+            async with aiohttp.ClientSession() as session:
+                async with session.get(url=url, headers=headers, json=data) as response:
+                    response.raise_for_status()
+                    with open(tmp_path, "wb") as file:
+                        async for chunk in response.content.iter_any():
+                            file.write(chunk)
+                        file.close()
+                    response.close()
+                await session.close()
 
-            with open(tmp_path, "wb") as data:
-                for chunk in response.iter_content(chunk_size=1024):
-                    data.write(chunk)
+        os.close(temp[0]) # NOTE needed for closing the file
 
         return tmp_path
     else:
-        raise FileNotFoundError("File is not a URL.")
+        raise FileNotFoundError(f"{path} is not a URL.")
+
+
+async def fetch_post(path: pygame.typing._PathLike, headers: dict[str, typing.Any] = {}, data: dict[str, typing.Any] = {}) -> pathlib.Path:
+    """
+    use this to do POST requests on web. works similar to `fetch_get`
+    """
+
+    if is_url(path):
+        url = newPath(str(path)).as_posix().replace(":/", "://").replace("https", "http")
+        temp = tempfile.mkstemp(dir=common.TEMP_DIR)
+        tmp_path = newPath(temp[1])
+
+        if common.IS_PYGBAG:
+            req = pygbag_fetch.RequestHandler() # type: ignore -> for pygbag specifically
+            content = await req.post(url)
+            with open(tmp_path, "wb") as file:
+                file.write(content)
+                file.close()
+        else:
+            async with aiohttp.ClientSession() as session:
+                async with session.post(url=url, headers=headers, json=data) as response:
+                    response.raise_for_status()
+                    with open(tmp_path, "wb") as file:
+                        async for chunk in response.content.iter_any():
+                            file.write(chunk)
+                        file.close()
+                    response.close()
+                await session.close()
+
+        os.close(temp[0]) # NOTE needed for closing the file
+
+        return tmp_path
+    else:
+        raise FileNotFoundError(f"{path} is not a URL.")
 
 
 @functools.lru_cache

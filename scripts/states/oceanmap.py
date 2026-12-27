@@ -1,7 +1,5 @@
 import pygame
 
-from pygame.locals import *  # type: ignore
-
 from scripts import common, colors, utils, filehandling
 from scripts.managers.input import InputStuff
 
@@ -13,14 +11,14 @@ class OceanMap(State):
     is_gamemode = False
     desc = "Choosing for a place to fish"
 
-    def prepare_assets(self):
+    async def prepare_assets(self):
         self.assets_raw = []
 
         self.sounds_raw = {
             "bliss": "assets/music/bliss.wav"
         }
 
-    def prepare_sprites(self):
+    async def prepare_sprites(self):
         self.arr = common.RNG.uniform(0.5, 1, (common.SCREEN_WIDTH//2, common.SCREEN_HEIGHT//2))
         self.surf = pygame.surfarray.make_surface(self.arr[..., None] * colors.CYAN[:3])
         self.surf.fill(colors.BLUE, special_flags=pygame.BLEND_ADD)
@@ -30,19 +28,19 @@ class OceanMap(State):
         self.cursor = RCursor()
         self.cursor.set_cursor()
 
-    def load_sprites(self):
+    async def load_sprites(self):
         self.sprites.add(self.cursor)
 
-    def load_assets(self):
+    async def load_assets(self):
         common.SOUND_MANAGER.bgm.play("bliss", loop=-1)
 
-    def prepare_next_states(self):
+    async def prepare_next_states(self):
         self.is_reloadable = False
         self.next_states = [
             StateID.LOBBY
         ]
 
-    def logic(self):
+    async def logic(self):
         self.screen.blit(self.surf)
 
         rel = common.INPUT_MANAGER.get_mouse_rel()
@@ -54,10 +52,11 @@ class OceanMap(State):
         else:
             self.cursor.move_ip(rel/2)
 
+        self.cursor.clamp(common.SCREEN_RECT)
         pygame.mouse.set_pos(self.cursor.pos)
 
         if common.INPUT_MANAGER.get_input_jp(InputStuff.ACTION_CONFIRM):
-            pos = self.cursor.rect.clamp(((0, 0), common.SCREEN_SIZE)).topleft
+            pos = self.cursor.rect.clamp((0, 0, *common.SCREEN_SIZE)).topleft
             self.shared_state_data.update(
                 {"seed": hash(self.surf.get_at(pos).hex)}
             )

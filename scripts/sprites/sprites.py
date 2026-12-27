@@ -94,6 +94,7 @@ class Player(RSprite):
         return bool(colliding_rect)
 
     def move(self):
+        self.is_side_colliding = False
         self.is_colliding = self.collision()
         self.velocity.y += self.acceleration.y if not self.is_grounded else -self.velocity.y
 
@@ -110,8 +111,11 @@ class Rod(RSprite):
         super().__init__(None, utils.newPath("assets/img/sprites/fishrod.json"), (11, 14), pos, *groups)
 
         self.is_fishing: bool = False
-        self.durability: int = 20
-        self.max_velocity.x, self.max_velocity.y = 50, 75
+        self.set_rod()
+
+    def set_rod(self, durability: int = 20, vel: pygame.typing.Point = (50, 80)):
+        self.durability: int = durability
+        self.max_velocity.x, self.max_velocity.y = vel
 
 
 class MenuLogo(RSprite):
