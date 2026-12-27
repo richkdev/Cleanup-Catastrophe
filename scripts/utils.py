@@ -110,7 +110,7 @@ async def fetch_get(path: pygame.typing._PathLike, headers: dict[str, typing.Any
 
         if common.IS_PYGBAG:
             async with platform.fopen(url, "rb") as file: # type: ignore -> for pygbag specifically
-                file.rename_to(tmp_path)
+                file.rename_to(str(tmp_path))
         else:
             async with aiohttp.ClientSession() as session:
                 async with session.get(url=url, headers=headers, json=data) as response:
